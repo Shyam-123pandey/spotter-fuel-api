@@ -1,0 +1,20 @@
+<!doctype html>
+<meta charset="utf-8">
+<title>Fuel route</title>
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+<h3>{{ result.start }} → {{ result.finish }}: {{ result.distance_miles }} mi, fuel ${{ result.total_fuel_cost_usd }}</h3>
+<div id="map" style="height:85vh"></div>
+{{ result|json_script:"data" }}
+<script>
+  const d = JSON.parse(document.getElementById("data").textContent);
+  const map = L.map("map");
+  L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png",
+              {attribution: "© OpenStreetMap contributors"}).addTo(map);
+  map.fitBounds(L.geoJSON(d.route).addTo(map).getBounds());
+  d.fuel_stops.forEach((s, i) => {
+    const el = document.createElement("div");
+    el.textContent = `${i + 1}. ${s.name}, ${s.city} ${s.state}: $${s.price.toFixed(3)}/gal, ${s.gallons} gal`;
+    L.marker([s.lat, s.lon]).addTo(map).bindPopup(el);
+  });
+</script>
